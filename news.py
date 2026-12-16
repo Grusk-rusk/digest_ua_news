@@ -22,8 +22,9 @@ def translate(text):
         return text
     try:
         return tr.translate(text) or text
-    except Exception:
-        return text  # якщо переклад не вдався, лишаємо оригінал
+    except Exception as ex:
+        print("Translate error:", repr(ex))
+        return text
 
 
 def clean(text, limit=250):
