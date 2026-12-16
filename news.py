@@ -93,3 +93,27 @@ def send(text):
     if not r.ok:
         print("Telegram error:", r.status_code, r.text)
         r.raise_for_status()
+
+
+
+def send_section(header, blocks):
+    msg = header
+    for b in blocks:
+        if len(msg) + len(b) + 2 > 4000:  # ліміт Telegram ~4096 символів
+            send(msg)
+            msg = ""
+        msg += ("\n\n" if msg else "") + b
+    if msg:
+        send(msg)
+
+
+news = collect_news()
+kev = collect_kev()
+
+if not news and not kev:
+    send("🔐 Кіберновини за добу\n\nНових матеріалів немає")
+else:
+    if news:
+        send_section("🔐 <b>Кіберновини за добу</b>", news)
+    if kev:
+        send_section("⚠️ <b>Нові експлуатовані вразливості (CISA KEV)</b>", kev)
