@@ -1,6 +1,6 @@
 import os, re, time, html, calendar, datetime
 import feedparser, requests
-from deep_translator import GoogleTranslator
+from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 FEEDS = [
     "https://www.bleepingcomputer.com/feed/",
@@ -14,16 +14,29 @@ MAX_NEWS = 15   # максимум новин з RSS
 MAX_KEV = 10    # максимум вразливостей з CISA KEV
 
 TOKEN, CHAT = os.environ["TG_TOKEN"], os.environ["TG_CHAT"]
-tr = GoogleTranslator(source="en", target="uk")
+g_tr = GoogleTranslator(source="en", target="uk")
+_mm_kwargs = {"email": os.environ["MM_EMAIL"]} if os.environ.get("MM_EMAIL") else {}
+m_tr = MyMemoryTranslator(source="en-US", target="uk-UA", **_mm_kwargs)
+google_ok = True
 
 
 def translate(text):
+    global google_ok
     if not text:
         return text
+    if google_ok:
+        for _ in range(2):
+            try:
+                time.sleep(1)
+                return g_tr.translate(text) or text
+            except Exception as ex:
+                print("Google error:", repr(ex))
+                time.sleep(3)
+        google_ok = False  # далі не б'ємо по Google, одразу запасний рушій
     try:
-        return tr.translate(text) or text
+        return m_tr.translate(text) or text
     except Exception as ex:
-        print("Translate error:", repr(ex))
+        print("MyMemory error:", repr(ex))
         return text
 
 
