@@ -91,4 +91,5 @@ def send(text):
         timeout=30,
     )
     if not r.ok:
-        print("Telegram error:",
+        print("Telegram error:", r.status_code, r.text)
+        r.raise_for_status()
