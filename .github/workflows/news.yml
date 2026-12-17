@@ -1,7 +1,7 @@
 name: Daily cyber news
 on:
   schedule:
-    - cron: "15 9 * * *"
+    - cron: "00 8 * * *"
   workflow_dispatch:
 jobs:
   run:
